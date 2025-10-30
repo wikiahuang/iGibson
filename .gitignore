@@ -86,3 +86,14 @@ igibson/render/mesh_renderer/libcryptopp.8.6.dylib
 # Coverage
 .coverage
 coverage.xml
+
+# habitat
+habitat-lab/
+habitat-sim/
+
+# hm3d
+hm3d/
+
+# data
+igibson/data
+igibson/dataset

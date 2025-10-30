@@ -347,6 +347,7 @@ class MeshRenderer(object):
             # assume optimized renderer will have texture id starting from 0
             texture_id = len(self.texture_files)
         else:
+            print("tex_filename: ", tex_filename)
             texture_id = self.r.loadTexture(
                 tex_filename, texture_scale * self.rendering_settings.texture_scale, igibson.key_path
             )

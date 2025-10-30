@@ -349,7 +349,11 @@ def main(selection="user", headless=False, short_exec=False):
 
     # Create an initial headless dummy scene so we can load the requested robot and extract useful info
     s = Simulator(mode="headless", use_pb_gui=False)
-    scene = EmptyScene()
+    # scene = EmptyScene()
+    scene = StaticIndoorScene(
+        "Azusa",
+        build_graph=True,
+    )
     s.import_scene(scene)
 
     # Get robot to create
@@ -408,7 +412,11 @@ def main(selection="user", headless=False, short_exec=False):
     s = Simulator(mode=render_mode, use_pb_gui=use_pb_gui, image_width=512, image_height=512)
 
     # Load scene
-    scene = EmptyScene(floor_plane_rgba=[0.6, 0.6, 0.6, 1]) if scene_id == "empty" else InteractiveIndoorScene(scene_id)
+    # scene = EmptyScene(floor_plane_rgba=[0.6, 0.6, 0.6, 1]) if scene_id == "empty" else InteractiveIndoorScene(scene_id)
+    scene = StaticIndoorScene(
+        "00025-ixTj1aTMup2",
+        build_graph=True,
+    )
     s.import_scene(scene)
 
     # Load robot
@@ -419,10 +427,11 @@ def main(selection="user", headless=False, short_exec=False):
             component: {"name": controller_name} for component, controller_name in controller_choices.items()
         },
     )
+    print("controller_config:", {component: {"name": controller_name} for component, controller_name in controller_choices.items()})
     s.import_object(robot)
 
     # Reset the robot
-    robot.set_position([-0.75, 1.0, 0])
+    robot.set_position([-2.2, 0.2, 0])
     robot.reset()
     robot.keep_still()
 
@@ -446,14 +455,28 @@ def main(selection="user", headless=False, short_exec=False):
     # Loop control until user quits
     max_steps = -1 if not short_exec else 100
     step = 0
-    while step != max_steps:
-        action = (
-            action_generator.get_random_action() if control_mode == "random" else action_generator.get_teleop_action()
-        )
-        robot.apply_action(action)
-        for _ in range(10):
-            s.step()
-            step += 1
+    forward_time = 0.25 / 0.2
+    left_turn_time = 15 * (np.pi / 180) / 0.1
+    right_turn_time = 15 * (np.pi / 180) / 0.1
+
+    cur_pos = robot.get_position()
+    print("Initial robot position: {}".format(cur_pos))
+    #forward a forward time
+    time_1 = time.time()
+    # while True:
+    #     robot.apply_action(np.array([0.2, 0.0]))
+    #     if time.time() - time_1 > forward_time:
+    #         break
+    after_pos = robot.get_position()
+    print("After moving forward robot position: {}".format(after_pos))  
+    # while step != max_steps:
+    #     action = (
+    #         action_generator.get_random_action() if control_mode == "random" else action_generator.get_teleop_action()
+    #     )
+    #     robot.apply_action(action)
+    #     for _ in range(10):
+    #         s.step()
+    #         step += 1
 
     s.disconnect()
 

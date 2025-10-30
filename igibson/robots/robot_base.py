@@ -105,6 +105,7 @@ class BaseRobot(StatefulObject):
         self.proprio_obs = self.default_proprio_obs if proprio_obs == "default" else list(proprio_obs)
         self.reset_joint_pos = reset_joint_pos if reset_joint_pos is None else np.array(reset_joint_pos)
         self.controller_config = {} if controller_config is None else controller_config
+ 
 
         # Initialize internal attributes that will be loaded later
         # These will have public interfaces
@@ -440,8 +441,7 @@ class BaseRobot(StatefulObject):
             action = np.array(self.action_list[action])
 
         # Run convert actions to controls
-        control, control_type = self._actions_to_control(action=action)
-
+        control, control_type = self._actions_to_control(action=action) 
         # Deploy control signals
         self._deploy_control(control=control, control_type=control_type)
 

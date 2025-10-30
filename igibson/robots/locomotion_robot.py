@@ -103,7 +103,7 @@ class LocomotionRobot(BaseRobot):
         new_pos = np.array(delta) + self.get_position()
         self.robot_body.reset_position(new_pos)
 
-    def move_forward(self, delta=0.05):
+    def move_forward(self, delta=0.5):
         """
         Move robot base forward without physics simulation
 

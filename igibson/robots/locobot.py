@@ -25,7 +25,7 @@ class Locobot(TwoWheelRobot):
 
     @property
     def wheel_axle_length(self):
-        return 0.230
+        return 0.0230
 
     @property
     def base_control_idx(self):

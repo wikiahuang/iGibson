@@ -43,9 +43,10 @@ class Profiler(object):
                 ),
             )
         else:
-            print(
-                "{name}: {fps:.2f} fps, {duration:.5f} seconds".format(
-                    name=self.name, fps=1 / duration, duration=duration
-                )
-            )
+            # print(
+            #     "{name}: {fps:.2f} fps, {duration:.5f} seconds".format(
+            #         name=self.name, fps=1 / duration, duration=duration
+            #     )
+            # )
+            pass
         return duration

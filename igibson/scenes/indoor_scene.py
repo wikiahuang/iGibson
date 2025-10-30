@@ -12,6 +12,7 @@ from PIL import Image
 
 from igibson.scenes.scene_base import Scene
 from igibson.utils.utils import l2_distance
+import matplotlib.pyplot as plt
 
 log = logging.getLogger(__name__)
 
@@ -72,7 +73,11 @@ class IndoorScene(with_metaclass(ABCMeta, Scene)):
         self.floor_graph = []
         for floor in range(len(self.floor_heights)):
             if self.trav_map_type == "with_obj":
-                trav_map = np.array(Image.open(os.path.join(maps_path, "floor_trav_{}.png".format(floor))))
+                # trav_map = np.array(Image.open(os.path.join(maps_path, "floor_trav_{}.png".format(floor))))
+                trav_map_name = "floor_trav_test_{}_modified_8bit.png".format(floor)
+                if not os.path.exists(os.path.join(maps_path, trav_map_name)):
+                    trav_map_name = "floor_trav_{}.png".format(floor)
+                trav_map = np.array(Image.open(os.path.join(maps_path, trav_map_name)))
             else:
                 trav_map = np.array(Image.open(os.path.join(maps_path, "floor_trav_no_obj_{}.png".format(floor))))
 
@@ -94,6 +99,9 @@ class IndoorScene(with_metaclass(ABCMeta, Scene)):
             # and a point robot
             if self.trav_map_erosion != 0:
                 trav_map = cv2.erode(trav_map, np.ones((self.trav_map_erosion, self.trav_map_erosion)))
+                # plt.imshow(trav_map)
+                # plt.show()
+                
 
             # We make the pixels of the image to be either 0 or 255
             trav_map[trav_map < 255] = 0
@@ -121,10 +129,21 @@ class IndoorScene(with_metaclass(ABCMeta, Scene)):
                     continue
                 g.add_node((i, j))
                 # 8-connected graph
-                neighbors = [(i - 1, j - 1), (i, j - 1), (i + 1, j - 1), (i - 1, j)]
+                neighbors = [(i - 1, j - 1), (i, j - 1), (i + 1, j - 1), (i - 1, j), (i + 1, j), (i - 1, j + 1), (i, j + 1), (i + 1, j + 1)] # modified
                 for n in neighbors:
                     if 0 <= n[0] < self.trav_map_size and 0 <= n[1] < self.trav_map_size and trav_map[n[0], n[1]] > 0:
-                        g.add_edge(n, (i, j), weight=l2_distance(n, (i, j)))
+                        # added
+                        wgt = l2_distance(n, (i, j))
+                        nneigh = [(n[0] - 1, n[1] - 1), (n[0], n[1] - 1), (n[0] + 1, n[1] - 1), (n[0] - 1, n[1])]
+                        near_wall = False
+                        for nn in nneigh:
+                            if 0 <= nn[0] < self.trav_map_size and 0 <= nn[1] < self.trav_map_size and trav_map[nn[0], nn[1]] == 0:
+                                near_wall = True
+                                break
+                        if near_wall:
+                            wgt += 0.5
+                        g.add_edge(n, (i, j), weight=wgt)
+                        # g.add_edge(n, (i, j), weight=l2_distance(n, (i, j)))
 
         # only take the largest connected component
         largest_cc = max(nx.connected_components(g), key=len)
@@ -219,6 +238,7 @@ class IndoorScene(with_metaclass(ABCMeta, Scene)):
         path_map = np.array(nx.astar_path(g, source_map, target_map, heuristic=l2_distance))
 
         path_world = self.map_to_world(path_map)
+        print("total steps:", len(path_world))
         geodesic_distance = np.sum(np.linalg.norm(path_world[1:] - path_world[:-1], axis=1))
         path_world = path_world[:: self.waypoint_interval]
 

@@ -774,7 +774,7 @@ class Viewer:
                 timestr = time.strftime("%Y%m%d-%H%M%S")
                 # Create the subfolder
                 self.video_folder = os.path.join(
-                    "/tmp", "{}_{}_{}".format(timestr, random.getrandbits(64), os.getpid())
+                    "/home/user/data1/weiqi/active_video", "{}_{}_{}".format(timestr, random.getrandbits(64), os.getpid())
                 )
                 os.makedirs(self.video_folder, exist_ok=True)
                 self.recording = True

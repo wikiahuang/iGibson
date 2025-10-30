@@ -251,9 +251,12 @@ class InteractiveIndoorScene(StaticIndoorScene):
                 if in_rooms is not None:
                     in_rooms = in_rooms.split(",")
 
-                if category in ["walls", "floors", "ceilings"]:
+                if category in ["walls", "floors","ceilings"]: #
+                    if category == "ceilings":
+                        continue
                     model_path = self.scene_dir
                     filename = os.path.join(model_path, "urdf", model + "_" + category + ".urdf")
+                    
                 else:
                     # Only load these object categories (no need to white list building structures)
                     if self.load_object_categories is not None and category not in self.load_object_categories:
